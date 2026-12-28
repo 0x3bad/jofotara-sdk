@@ -1,0 +1,18 @@
+rules:
+  - id: jofotara-php-dangerous-execution
+    languages: [php]
+    severity: ERROR
+    message: Avoid dynamic execution or shell calls in the SDK.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: shell_exec(...)
+      - pattern: system(...)
+      - pattern: exec(...)
+      - pattern: passthru(...)
+      - pattern: proc_open(...)
+      - pattern: popen(...)
+  - id: jofotara-php-unsafe-deserialization
+    languages: [php]
+    severity: ERROR
+    message: The SDK must not deserialize untrusted PHP objects.
+    pattern: unserialize(...)

@@ -9,7 +9,7 @@ description = "Independent offline JoFotara validator and simulator"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{name = "Zaid Altaleb"}]
-dependencies = []
+dependencies = ["defusedxml>=0.7.1,<1"]
 
 [project.optional-dependencies]
 xsd = ["lxml>=5"]

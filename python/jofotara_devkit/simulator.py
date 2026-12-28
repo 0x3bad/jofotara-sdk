@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .validator import validate, MAX_BYTES, NS
 from .builder import build_invoice
 from .errors import explain
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 
 class Simulator:
     """In-memory invoice identity and return tracking; not accounting storage."""
@@ -26,7 +26,7 @@ class Simulator:
     def submit(self, xml: bytes):
         r=validate(xml)
         if not r.valid: return 400,self.result("NOT_SUBMITTED","LOCAL_VALIDATION",[x.to_dict() for x in r.issues])
-        root=ET.fromstring(xml)
+        root=ET.fromstring(xml,forbid_dtd=True,forbid_entities=True,forbid_external=True)
         digest=hashlib.sha256(xml).hexdigest()
         profile=root.find("cbc:InvoiceTypeCode",NS)
         currency=root.findtext("cbc:DocumentCurrencyCode",namespaces=NS)

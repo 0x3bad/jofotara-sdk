@@ -20,6 +20,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'semgrep==1.190.0'
       - run: semgrep scan --config p/security-audit --metrics=off --severity ERROR --error --exclude='**/test/**' --exclude='**/tests/**' --exclude='**/*.Tests/**' src python/jofotara_devkit node go dotnet/JoFotaraSdk
+      - run: semgrep scan --config security/semgrep-php.yml --metrics=off --error src
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -11,6 +11,7 @@
 - PHP 8.2+ مع DOM وBCMath وcURL: شغّل `composer install` ثم `composer test` ثم `php examples/offline.php`.
 - Python 3.11+: نفذ الأمر التالي من جذر المشروع لإنشاء XML تجريبي والتحقق منه.
 ```sh
+python -m pip install ./python
 PYTHONPATH=python python -m jofotara_devkit.cli build examples/devkit/invoice.json > invoice.xml
 PYTHONPATH=python python -m jofotara_devkit.cli validate invoice.xml
 PYTHONPATH=python python -m jofotara_devkit.cli serve

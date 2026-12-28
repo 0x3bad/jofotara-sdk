@@ -5,7 +5,8 @@ from dataclasses import dataclass, asdict
 from decimal import Decimal, localcontext, ROUND_HALF_UP
 from datetime import date
 import re
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 
 NS = {"i":"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
       "cbc":"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
@@ -73,7 +74,8 @@ def validate(xml: str | bytes) -> ValidationResult:
         return fail("XML_UNSAFE")
     if re.search(br"<\?xml[^>]*encoding\s*=\s*['\"](?!utf-8['\"])", data, re.I):
         return fail("XML_UNSAFE")
-    try: root = ET.fromstring(data)
+    try: root = ET.fromstring(data,forbid_dtd=True,forbid_entities=True,forbid_external=True)
+    except DefusedXmlException: return fail("XML_UNSAFE")
     except (ET.ParseError, ValueError): return fail("XML_INVALID")
     if root.tag != ROOT: return fail("ROOT")
     # Bound tree complexity even when byte length is within the limit.

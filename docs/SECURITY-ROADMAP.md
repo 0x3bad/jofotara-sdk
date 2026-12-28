@@ -8,6 +8,9 @@ All security testing is against synthetic local data or mocked responses. Do not
 - Strict calculated total equality at nine decimal places, ambiguous XML containers rejected, same UUID or seller/invoice ID cannot be reused, cross-seller return rejected, concurrent duplicates produce only one initial simulated submission.
 - A 2 MiB XML limit, bounded scalar values and monetary amounts. This is a conservative local profile; it is not a government certification.
 
+## First scan remediation
+Semgrep flagged stdlib XML imports in builder, simulator and validator. Parsing switched to defusedxml with DTD, entity and external resource access explicitly forbidden; one narrow builder-only exception documents that the stdlib is used solely for serialization, never parsing. Re-run CI to validate the change.
+
 ## Ongoing mechanisms
 - CodeQL: Python, JavaScript/TypeScript, C#, Go and workflows (not PHP); alerts require review.
 - Semgrep: error-severity source scan; secrets scan with Gitleaks; Trivy vulnerability/misconfiguration scanning.

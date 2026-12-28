@@ -1,5 +1,7 @@
 """Build an XML invoice from an explicit, JSON-compatible local profile."""
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
+# Serialization only: Element, SubElement, register_namespace and tostring.
+# All untrusted XML parsing is performed by the defusedxml validator.
 import re
 from decimal import Decimal, localcontext
 from .validator import NS, NUMBER, MAX_LINES, PROFILES, CURRENCIES, quant, validate

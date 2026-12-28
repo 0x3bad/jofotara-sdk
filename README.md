@@ -24,6 +24,7 @@ PHP requires DOM, BCMath, cURL and ctype. The example uses MockTransport, never 
 
 ### Python 3.11+
 ```sh
+python -m pip install ./python
 PYTHONPATH=python python -m jofotara_devkit.cli build examples/devkit/invoice.json > invoice.xml
 PYTHONPATH=python python -m jofotara_devkit.cli validate invoice.xml
 PYTHONPATH=python python -m unittest discover -s python/tests -v
