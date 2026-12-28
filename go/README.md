@@ -1,5 +1,5 @@
 # JoFotara Go SDK
-Go 1.22+, standard library only. Source candidate; compilation pending.
+Go 1.22+, standard library only. Compiled and passed offline GitHub Actions tests.
 ```go
 package main
 import (

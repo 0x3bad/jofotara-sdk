@@ -1,5 +1,5 @@
 # JoFotara .NET SDK
-.NET 8, no third-party package dependencies. Source candidate; compilation pending.
+.NET 8, no third-party package dependencies. Compiled and passed offline GitHub Actions tests.
 ```csharp
 using JoFotaraSdk;
 var invoice = new Invoice("DEMO-1","11111111-1111-4111-8111-111111111111","2026-12-28",1,"012",

@@ -1,19 +1,21 @@
-# Verification — v0.3.0 candidate
+# Verification — v0.3.0
 
-Executed locally on 2026-12-28. No credentials or requests to the government endpoint.
+2026-12-28: locally executed 58 Python tests and 12 Node tests. All GitHub Actions workflows also passed on source commit `b890eab73a863068308b974b132e183863bebc1d`.
 
-| Area | Result |
+| Area | Verified result |
 |---|---|
-| Python 3.12 | 58 unittest tests passed; includes 648 combinations of 36 profile codes × 18 currencies, XML rules, loopback, returns, duplicate tests, synthetic local XSD |
-| Node 24 | 12 tests passed; native builder output independently checked against Python validator for 648 profile/currency combinations; local client and guard tests |
-| PHP | Source and tests authored; PHP/Composer unavailable, not executed |
-| Go | Source and tests authored; Go compiler unavailable, not executed |
-| .NET | Source and console tests authored; .NET unavailable, not executed |
-| TypeScript | Type declarations authored; tsc unavailable |
-| Official XSD | Not available; no official schema verification performed |
+| Python 3.11, 3.12, 3.13 | 58 tests per version; 648 profile/currency combinations |
+| Node.js 22 | 12 tests; 648 cross-language XML cases; TypeScript declaration check |
+| PHP 8.2, 8.3, 8.4, 8.5 | 38 tests per version; Composer validation, lint and offline example |
+| Go 1.22 | Offline tests and go vet passed, including 648 combinations |
+| .NET 8 | Offline assertions including 648 combinations; pack succeeded |
+| Security regression and dependency workflows | All 3 jobs passed; npm and pip audits found no known vulnerabilities, Composer has no package dependencies to audit |
+| Official XSD | Not available; synthetic local schema only |
 | Government API | Not contacted; no official acceptance or test invoice submission |
 
-70 executed test cases total, with matrix cases inside individual tests. Matrix results establish consistency with our own implemented validator, not legality or government acceptance. Follow the current GitHub Actions results for runtime checks not executed locally. No official certification; no registry publication. See SECURITY-TESTING.md for security controls.
+CI evidence: [PHP](https://github.com/0x3bad/jofotara-sdk/actions/runs/52285792427), [multi-language](https://github.com/0x3bad/jofotara-sdk/actions/runs/52285792455), [security](https://github.com/0x3bad/jofotara-sdk/actions/runs/52285792371).
+
+70 local test cases; CI repeats tests on multiple runtime versions. Matrix cases establish consistency with the implemented validator, not legality or government acceptance. No official certification or package registry publication. A clean dependency audit does not prove the absence of flaws in SDK source.
 
 ## العربية
-نجح 58 اختباراً في Python و12 في Node. اختبار التوليفات داخل الاختبارات يثبت التوافق مع مدققنا لا الحكومة. اختبارات PHP وGo و.NET غير منفذة بسبب غياب المترجمات؛ وTypeScript لم يفحص بالمترجم. اختبار XSD المتاح استخدم مخططاً اصطناعياً فقط.
+نجحت اختبارات اللغات الخمس وفحص TypeScript، وكذلك مجموعات الاختبار الأمني في GitHub Actions. لم يظهر تدقيق تبعيات npm وPython ثغرات معروفة؛ لا يوجد حزم Composer خارجية لتدقيقها. لم يتم استخدام مخطط حكومي رسمي أو إرسال فواتير اختبار إلى الحكومة.

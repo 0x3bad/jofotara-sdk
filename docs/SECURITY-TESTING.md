@@ -10,7 +10,7 @@ Threat model: malicious XML, untrusted responses, malformed credentials, untrust
 - Redact credential debug output; block PHP/Python serialization. Never log or publish secrets or response payloads.
 - Bounded response size and network timeouts. Host applications must enforce authentication, tenant isolation, durable storage, audit trails and request limits.
 
-Executed 58 Python tests and 12 Node tests locally. This includes 13 newly added security regressions; also includes previous security tests. PHP, Go and .NET tests are authored and CI is configured; see current Actions status. TypeScript declarations and dependencies are checked by CI.
+Executed 58 Python tests and 12 Node tests locally. This includes 13 newly added security regressions; also includes previous security tests. PHP, Go and .NET tests also passed in GitHub Actions, as did TypeScript and all three security jobs. npm audit and pip-audit reported no known vulnerabilities; Composer had no package dependencies to audit. See [verification evidence](VERIFICATION.md).
 
 Not tested: government acceptance, professional penetration testing, real endpoint TLS operation, production traffic load, full official schema conformance. No claim of a complete security audit.
 
