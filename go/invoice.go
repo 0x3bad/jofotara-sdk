@@ -18,6 +18,7 @@ var uuidRE=regexp.MustCompile("(?i)^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$")
 var decimalRE=regexp.MustCompile("^[0-9]{1,15}([.][0-9]{1,9})?$")
 var digitRE=regexp.MustCompile("^[0-9]+$")
 var scale=big.NewInt(1000000000)
+var maxAmount=new(big.Int).Exp(big.NewInt(10),big.NewInt(33),nil)
 var currencies=" JOD USD EUR SAR AED OMR GBP QAR KWD BHD AUD CAD JPY CHF TRY SYP EGP SEK "
 type Seller struct {Name string `json:"name"`; TaxID string `json:"taxId"`; IncomeSource string `json:"incomeSource"`}
 type Buyer struct {Name string `json:"name"`; ID string `json:"id,omitempty"`; IDScheme string `json:"idScheme,omitempty"`}
@@ -35,7 +36,7 @@ func sub(a,b *big.Int)*big.Int{return new(big.Int).Sub(a,b)}
 func mul(a,b *big.Int)*big.Int{return new(big.Int).Mul(a,b)}
 func round(a,b *big.Int)*big.Int{return new(big.Int).Quo(add(a,new(big.Int).Quo(b,big.NewInt(2))),b)}
 func num(n *big.Int)string{q,r:=new(big.Int),new(big.Int);q.QuoRem(n,scale,r);return fmt.Sprintf("%s.%09d",q.String(),r.Int64())}
-func validText(s string)bool{if strings.TrimSpace(s)==""||!utf8.ValidString(s){return false};for _,r:=range s{if r<32&&r!=9&&r!=10&&r!=13||r==0xfffe||r==0xffff{return false}};return true}
+func validText(s string)bool{if strings.TrimSpace(s)==""||len(s)>4096||!utf8.ValidString(s){return false};for _,r:=range s{if r<32&&r!=9&&r!=10&&r!=13||r==0xfffe||r==0xffff{return false}};return true}
 func escape(s string)string{var b bytes.Buffer;_ = xml.EscapeText(&b,[]byte(s));return b.String()}
 func tag(n,v,attrs string)string{return "<"+n+attrs+">"+v+"</"+n+">"}
 func b(n,v string)string{return tag("cbc:"+n,escape(v),"")}
@@ -63,6 +64,7 @@ func BuildInvoice(i Invoice)(string,error){
   base:=net;if c.Cmp(p)>0{base=round(mul(q,c),scale)}
   t:=round(mul(add(base,s),r),mul(big.NewInt(100),scale));pay:=add(add(net,s),t)
   gross=add(gross,g);discount=add(discount,d);tax=add(tax,t);total=add(total,pay)
+  if gross.Cmp(maxAmount)>=0||total.Cmp(maxAmount)>=0||tax.Cmp(maxAmount)>=0||discount.Cmp(maxAmount)>=0{return "",errors.New("Amount outside local profile bounds")}
   tc:="";if !income{specialSubtotal:="";if special{specialSubtotal=subtotal(net,s,"S","OTH",nil,true)};tc=a("TaxTotal",money("TaxAmount",t)+money("RoundingAmount",pay)+specialSubtotal+subtotal(net,t,cat,"VAT",r,special))}
   cp:="";if l.ConsumerPrice!=""{cp=a("ItemPriceExtension",money("Amount",c))}
   lines.WriteString(a("InvoiceLine",b("ID",strconv.Itoa(idx+1))+tag("cbc:InvoicedQuantity",num(q),` unitCode="PCE"`)+money("LineExtensionAmount",net)+tc+a("Item",b("Name",l.Name))+a("Price",money("PriceAmount",p)+allowance(d,"DISCOUNT"))+cp))
@@ -77,7 +79,8 @@ func BuildInvoice(i Invoice)(string,error){
  if ref==nil&&i.Profile[0]=='2'&&buyerTax==""{return "",errors.New("development buyer tax ID required")}
  note:="";if i.Note!=""{if !validText(i.Note){return "",errors.New("invalid note")};note=b("Note",i.Note)}
  headerTax:="";if !income{headerTax=a("TaxTotal",money("TaxAmount",tax))}
- return `<?xml version="1.0" encoding="UTF-8"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">`+
+ doc:=`<?xml version="1.0" encoding="UTF-8"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">`+
  b("ID",i.ID)+b("UUID",i.UUID)+b("IssueDate",i.IssueDate)+tag("cbc:InvoiceTypeCode",kind,` name="`+i.Profile+`"`)+note+b("DocumentCurrencyCode",currency)+b("TaxCurrencyCode",currency)+billing+a("AdditionalDocumentReference",b("ID","ICV")+b("UUID",strconv.FormatInt(i.Counter,10)))+
- a("AccountingSupplierParty",a("Party",address()+vat(i.Seller.TaxID)+legal(i.Seller.Name)))+a("AccountingCustomerParty",a("Party",buyerID+address()+vat(buyerTax)+legal(buyerName)))+a("SellerSupplierParty",a("Party",a("PartyIdentification",b("ID",i.Seller.IncomeSource))))+payment+allowance(discount,"discount")+headerTax+a("LegalMonetaryTotal",money("TaxExclusiveAmount",gross)+money("TaxInclusiveAmount",total)+money("AllowanceTotalAmount",discount)+money("PayableAmount",total))+lines.String()+"</Invoice>",nil
+ a("AccountingSupplierParty",a("Party",address()+vat(i.Seller.TaxID)+legal(i.Seller.Name)))+a("AccountingCustomerParty",a("Party",buyerID+address()+vat(buyerTax)+legal(buyerName)))+a("SellerSupplierParty",a("Party",a("PartyIdentification",b("ID",i.Seller.IncomeSource))))+payment+allowance(discount,"discount")+headerTax+a("LegalMonetaryTotal",money("TaxExclusiveAmount",gross)+money("TaxInclusiveAmount",total)+money("AllowanceTotalAmount",discount)+money("PayableAmount",total))+lines.String()+"</Invoice>"
+ if len(doc)>2*1024*1024{return "",errors.New("Invoice exceeds local XML size limit")};return doc,nil
 }

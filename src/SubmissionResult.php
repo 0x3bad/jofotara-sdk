@@ -17,7 +17,7 @@ final readonly class SubmissionResult
         return new self($http->status, $raw['EINV_STATUS'], $raw, $simulated);
     }
     /** Mock results are never proof of government acceptance. */
-    public function accepted(): bool { return !$this->simulated && ($this->raw['simulated'] ?? false) === false && ($this->raw['official'] ?? true) === true && $this->qr() !== 'SIMULATED-NOT-OFFICIAL' && $this->reportedAccepted(); }
+    public function accepted(): bool { return !$this->simulated && (!array_key_exists('simulated',$this->raw) || $this->raw['simulated'] === false) && (!array_key_exists('official',$this->raw) || $this->raw['official'] === true) && trim($this->qr() ?? '') !== 'SIMULATED-NOT-OFFICIAL' && $this->reportedAccepted(); }
     public function reportedAccepted(): bool
     {
         return $this->httpStatus === 200 && in_array($this->status, ['SUBMITTED','ALREADY_SUBMITTED'], true) && $this->qr() !== null;

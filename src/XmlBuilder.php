@@ -78,6 +78,7 @@ final class XmlBuilder
             if ($line->consumerPrice !== null) $this->money($this->a($el, 'ItemPriceExtension'), 'Amount', $line->consumerPrice);
         }
         $xml = $doc->saveXML();
+        if ($xml !== false && strlen($xml)>2*1024*1024) throw new \InvalidArgumentException('Invoice exceeds local XML size limit.');
         if ($xml === false) throw new \RuntimeException('Unable to serialize invoice.');
         return $xml;
     }
@@ -90,7 +91,7 @@ final class XmlBuilder
     }
     private function b(\DOMElement $p, string $name, string $value, array $attrs = []): void
     {
-        if (!preg_match('//u', $value) || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\x{FFFE}|\x{FFFF}/u', $value)) throw new \InvalidArgumentException('Invalid XML text.');
+        if (strlen($value)>4096 || !preg_match('//u', $value) || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\x{FFFE}|\x{FFFF}/u', $value)) throw new \InvalidArgumentException('Invalid XML text.');
         $el = $p->ownerDocument->createElementNS(self::CBC, 'cbc:'.$name);
         $el->appendChild($p->ownerDocument->createTextNode($value));
         foreach ($attrs as $k=>$v) $el->setAttribute($k, $v);
@@ -98,6 +99,7 @@ final class XmlBuilder
     }
     private function money(\DOMElement $p, string $name, string $value): void
     {
+        if (!preg_match('/\A[0-9]{1,24}(?:\.[0-9]{1,9})?\z/D',$value)) throw new \InvalidArgumentException('Monetary amount exceeds local profile bounds.');
         $this->b($p, $name, $value, ['currencyID'=>'JO']);
     }
     private function address(\DOMElement $party, ?Buyer $buyer = null): void

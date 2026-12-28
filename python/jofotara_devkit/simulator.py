@@ -11,6 +11,8 @@ class Simulator:
     """In-memory invoice identity and return tracking; not accounting storage."""
     def __init__(self):
         self.records = {}
+        self.uuids = set()
+        self.ids = set()
         self.lock = threading.Lock()
     @staticmethod
     def result(status, code=None, issues=None, number=None, uuid=None):
@@ -28,12 +30,14 @@ class Simulator:
         digest=hashlib.sha256(xml).hexdigest()
         profile=root.find("cbc:InvoiceTypeCode",NS)
         currency=root.findtext("cbc:DocumentCurrencyCode",namespaces=NS)
+        seller=(root.findtext("cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID",namespaces=NS),root.findtext("cac:SellerSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID",namespaces=NS))
         with self.lock, localcontext() as ctx:
             ctx.prec=90
             existing=self.records.get(r.identity)
             if existing:
                 if existing["digest"]!=digest: return 409,self.result("NOT_SUBMITTED","LOCAL_DUPLICATE_CHANGED")
                 return 200,self.result("ALREADY_SUBMITTED",number=existing["number"],uuid=r.identity[1])
+            if r.identity[1] in self.uuids or (seller,r.identity[0]) in self.ids: return 409,self.result("NOT_SUBMITTED","LOCAL_DUPLICATE_CHANGED")
             if len(self.records)>=10000: return 503,self.result("NOT_SUBMITTED","LOCAL_CAPACITY")
             total=Decimal(r.totals["total"])
             ref=None
@@ -41,13 +45,14 @@ class Simulator:
                 ref_node=root.find("cac:BillingReference/cac:InvoiceDocumentReference",NS)
                 ref=(ref_node.findtext("cbc:ID",namespaces=NS),ref_node.findtext("cbc:UUID",namespaces=NS).lower())
                 original=self.records.get(ref)
-                if not original or original["return"]: return 400,self.result("NOT_SUBMITTED","LOCAL_ORIGINAL_NOT_FOUND")
+                if not original or original["return"] or original["seller"]!=seller: return 400,self.result("NOT_SUBMITTED","LOCAL_ORIGINAL_NOT_FOUND")
                 claimed=Decimal(ref_node.findtext("cbc:DocumentDescription",namespaces=NS))
                 if claimed!=original["total"] or profile.get("name")!=original["profile"] or currency!=original["currency"] or total>original["total"]-original["returned"]:
                     return 400,self.result("NOT_SUBMITTED","LOCAL_RETURN_EXCEEDS")
                 original["returned"]+=total
             number=f"SIM-{len(self.records)+1:08}"
-            self.records[r.identity]={"digest":digest,"number":number,"total":total,"returned":Decimal(0),"return":ref is not None,"profile":profile.get("name"),"currency":currency}
+            self.records[r.identity]={"digest":digest,"number":number,"total":total,"returned":Decimal(0),"return":ref is not None,"profile":profile.get("name"),"currency":currency,"seller":seller}
+            self.uuids.add(r.identity[1]); self.ids.add((seller,r.identity[0]))
             return 200,self.result("SUBMITTED",number=number,uuid=r.identity[1])
 
 def make_server(port=8765):

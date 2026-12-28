@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Strict arithmetic checks prevent small amount mismatches and ambiguous XML containers.
+- Hardened simulator invoice identity and cross-seller return rejection; added concurrency tests.
+- Bounded generated XML, stricter monetary bounds and fail-closed response flags.
+- Continuous local fuzzing, pinned CI actions and added static/supply-chain scanning workflows.
+
 ## 0.3.0
 
 - Native Node.js/TypeScript, Go and C# builders and separate guarded production client APIs.

@@ -18,3 +18,12 @@ Console.WriteLine($"Offline assertions passed: {count} profile/currency combinat
 foreach(var json in new [] {"{\"EINV_STATUS\":\"SUBMITTED\",\"EINV_QR\":\"fake\",\"official\":false}","{\"EINV_STATUS\":\"SUBMITTED\",\"EINV_QR\":\"SIMULATED-NOT-OFFICIAL\"}"})
     Assert(!Result.Parse(200,json).Accepted);
 try { using var bad=new ProductionClient("id","x\r\nInjected:yes",true); throw new Exception("Accepted bad credentials"); } catch(ArgumentException) {}
+
+var rng=new Random(2630);
+for(int n=0;n<500;n++) {
+ var q=rng.Next(1,101);var price=rng.Next(1,101);var discount=rng.Next(0,q*price+1);
+ var x=i with{Buyer=new("Synthetic"),Lines=new[]{new Line("Synthetic",q.ToString(),price.ToString(),"16","S",discount.ToString())}};
+ var expected=((q*price-discount)*1.16m).ToString("F9",System.Globalization.CultureInfo.InvariantCulture);
+ Assert(Payable(x)==expected);
+}
+Console.WriteLine("500 deterministic arithmetic property cases passed.");

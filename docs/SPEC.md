@@ -31,7 +31,7 @@ For line quantity q, unit price p, line discount d, special tax s, general perce
 - Header gross = sum gross, allowance = sum d, header tax = sum general tax only, payable = sum line payable.
 - The guide treats TaxExclusiveAmount as the pre-discount gross; do not substitute the usual post-discount convention.
 - Income lines do not include a TaxTotal.
-- Amounts are processed at nine decimals with half-up rounding at multiplication and percentage calculations; tolerance and large-invoice rounding require independent validation.
+- Amounts are processed at nine decimals with half-up rounding at multiplication and percentage calculations; strict local validation requires exact calculated amounts at nine decimals; any government-specific rounding tolerance requires independent confirmation.
 - General taxes: 0, 1, 2, 3, 4, 5, 7, 8, 10, 16 percent. Category S for a positive rate, Z for exempt and O for zero-rated as shown in the guide. The taxpayer determines the actual category/rate.
 - Special tax is already calculated by the accounting system. The special tax subtotal uses OTH; the VAT subtotal uses VAT.
 - Cash above JOD 10,000 and receivable invoices require a buyer name. As a conservative unverified rule, foreign-currency new invoices require buyer information regardless of amount; scope 2 requires buyer TN. Nonlocal scopes currently require zero general tax. The return profile uses fixed customer shell according to examples. Optional buyer identifiers and governorate codes are supported; tax-ID existence is not verified.

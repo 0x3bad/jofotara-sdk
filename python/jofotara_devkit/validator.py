@@ -16,7 +16,7 @@ MAX_LINES = 1000
 CURRENCIES = frozenset("JOD USD EUR SAR AED OMR GBP QAR KWD BHD AUD CAD JPY CHF TRY SYP EGP SEK".split())
 PROFILES = frozenset(f"{s}{p}{t}" for s in range(6) for p in (1,2) for t in (1,2,3))
 Q = Decimal("0.000000001")
-TOLERANCE = Decimal("0.001")
+TOLERANCE = Decimal(0)  # strict local arithmetic, not asserted as government rounding policy
 RATES = {Decimal(x) for x in ("0","1","2","3","4","5","7","8","10","16")}
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 NUMBER = re.compile(r"[0-9]{1,24}(?:\.[0-9]{1,9})?")
@@ -31,7 +31,7 @@ CAPTIONS = {
  "BUYER": ("Buyer name required for receivables or cash above JOD 10,000.", "اسم المشتري مطلوب للذمم أو فاتورة نقدية تتجاوز عشرة آلاف دينار."),
  "LINES": ("Expected 1–1000 lines with unique IDs.", "يلزم من 1 إلى 1000 سطر بمعرفات غير مكررة."),
  "TAX": ("Tax category, scheme or rate does not match profile.", "تصنيف أو نظام أو نسبة الضريبة غير متوافق مع نوع الفاتورة."),
- "TOTAL": ("Amount differs from calculated total beyond tolerance.", "المبلغ لا يطابق الإجمالي المحسوب ضمن هامش التقريب."),
+ "TOTAL": ("Amount differs from the exact calculated total.", "المبلغ لا يطابق الإجمالي المحسوب بدقة."),
  "RETURN": ("Invalid return reference or amount.", "مرجع الإرجاع أو مبلغ الإرجاع غير صحيح."),
 }
 @dataclass(frozen=True)
@@ -84,22 +84,25 @@ def validate(xml: str | bytes) -> ValidationResult:
         stack.extend((child,depth+1) for child in node)
 
     def find(node, path, label, required=True):
-        nodes = [] if node is None else node.findall(path, NS)
-        if len(nodes) != 1:
-            if required or len(nodes) > 1: err("REQUIRED", label)
-            return None
-        return nodes[0]
+        # Reject ambiguous parent containers, not merely duplicate leaf fields.
+        for part in path.split("/"):
+            nodes = [] if node is None else node.findall(part, NS)
+            if len(nodes) != 1:
+                if required or len(nodes)>1: err("REQUIRED", label)
+                return None
+            node=nodes[0]
+        return node
     def text(node, path, label, required=True):
         e = find(node, path, label, required)
         value = (e.text or "").strip() if e is not None else ""
-        if e is not None and not value and required: err("VALUE", label)
+        if e is not None and (len(e) or (not value and required)): err("VALUE", label)
         return value
     def number(node, path, label, monetary=True, required=True):
         e = find(node, path, label, required)
         if e is None: return Decimal(0)
         s = (e.text or "").strip()
         if monetary and e.get("currencyID") != "JO": err("CURRENCY", label)
-        if not NUMBER.fullmatch(s): err("VALUE", label); return Decimal(0)
+        if len(e) or not NUMBER.fullmatch(s): err("VALUE", label); return Decimal(0)
         return Decimal(s)
     def exact(actual, expected, path):
         if abs(actual - expected) > TOLERANCE: err("TOTAL", path)
@@ -157,6 +160,7 @@ def validate(xml: str | bytes) -> ValidationResult:
             if qty<=0: err("VALUE",path+"/Quantity")
             price=number(line,"cac:Price/cbc:PriceAmount",path+"/Price")
             discount=number(line,"cac:Price/cac:AllowanceCharge/cbc:Amount",path+"/Discount")
+            if text(line,"cac:Price/cac:AllowanceCharge/cbc:ChargeIndicator",path+"/DiscountIndicator")!="false": err("VALUE",path+"/DiscountIndicator")
             gross=quant(qty*price)
             net=gross-discount
             if net<0: err("VALUE",path+"/Discount")
@@ -198,11 +202,13 @@ def validate(xml: str | bytes) -> ValidationResult:
         for tag,key in (("TaxExclusiveAmount","gross"),("AllowanceTotalAmount","discount"),("TaxInclusiveAmount","total"),("PayableAmount","total")):
             exact(number(mt,"cbc:"+tag,tag),totals[key],tag)
         exact(number(root,"cac:AllowanceCharge/cbc:Amount","AllowanceCharge"),totals["discount"],"AllowanceCharge")
+        if text(root,"cac:AllowanceCharge/cbc:ChargeIndicator","AllowanceIndicator")!="false": err("VALUE","AllowanceIndicator")
         tax_header=find(root,"cac:TaxTotal","TaxTotal",not income)
         if income:
             if tax_header is not None: err("TAX","TaxTotal")
         else: exact(number(tax_header,"cbc:TaxAmount","TaxTotal/TaxAmount"),totals["tax"],"TaxTotal/TaxAmount")
         if kind=="381":
+            if buyer_name or buyer_id is not None: err("RETURN","Buyer")
             ref=find(root,"cac:BillingReference/cac:InvoiceDocumentReference","BillingReference")
             old=text(ref,"cbc:ID","BillingReference/ID")
             old_uuid=text(ref,"cbc:UUID","BillingReference/UUID")

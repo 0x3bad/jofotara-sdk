@@ -1,5 +1,6 @@
 """Build an XML invoice from an explicit, JSON-compatible local profile."""
 import xml.etree.ElementTree as ET
+import re
 from decimal import Decimal, localcontext
 from .validator import NS, NUMBER, MAX_LINES, PROFILES, CURRENCIES, quant, validate
 
@@ -11,23 +12,23 @@ def build_invoice(data: dict) -> str:
     lines=data.get("lines")
     if not isinstance(lines,list) or not 1<=len(lines)<=MAX_LINES: raise ValueError("Expected one or more lines.")
     profile=data.get("profile")
-    if profile not in PROFILES: raise ValueError("Unsupported invoice profile.")
+    if not isinstance(profile,str) or profile not in PROFILES: raise ValueError("Unsupported invoice profile.")
     currency=data.get("currency","JOD")
-    if currency not in CURRENCIES: raise ValueError("Unsupported currency.")
+    if not isinstance(currency,str) or currency not in CURRENCIES: raise ValueError("Unsupported currency.")
     reference=data.get("returnReference")
     if reference is not None and not isinstance(reference,dict): raise ValueError("Invalid return reference.")
     root=ET.Element("{"+NS["i"]+"}Invoice",{"xmlns:ext":"urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"})
     def add(parent,prefix,tag,value=None,attrs=None):
         el=ET.SubElement(parent,"{"+NS[prefix]+"}"+tag,attrs or {})
         if value is not None:
-            if not isinstance(value,str): raise ValueError("Expected string: "+tag)
+            if not isinstance(value,str) or len(value.encode('utf-8'))>4096: raise ValueError("Expected bounded string: "+tag)
             el.text=value
         return el
     def a(p,t): return add(p,"cac",t)
     def b(p,t,v,attrs=None): return add(p,"cbc",t,v,attrs)
     def money(p,t,v): return b(p,t,format(v,".9f"),{"currencyID":"JO"})
     def dec(v):
-        if not isinstance(v,str) or not NUMBER.fullmatch(v): raise ValueError("Use non-negative decimal strings, max 9 fractional places.")
+        if not isinstance(v,str) or not re.fullmatch(r"[0-9]{1,15}(?:\.[0-9]{1,9})?",v): raise ValueError("Use non-negative decimal strings, max 9 fractional places.")
         return Decimal(v)
     def address(p):
         b(a(a(p,"PostalAddress"),"Country"),"IdentificationCode","JO")

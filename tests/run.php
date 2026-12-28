@@ -27,6 +27,9 @@ function response(string $status='SUBMITTED', int $http=200, ?string $qr='SIMULA
     return new HttpResponse($http,json_encode(['EINV_STATUS'=>$status,'EINV_QR'=>$qr,'EINV_NUM'=>'MOCK-1','EINV_INV_UUID'=>'mock-uuid','EINV_SINGED_INVOICE'=>'mock-signed','EINV_RESULTS'=>['ERRORS'=>[],'WARNINGS'=>[]]],JSON_THROW_ON_ERROR));
 }
 $tests=[
+    'malformed explicit official flags fail closed'=>function(){ $r=\JoFotara\SubmissionResult::fromHttp(new HttpResponse(200,'{"EINV_STATUS":"SUBMITTED","EINV_QR":"mock","official":null}'),false); eq(false,$r->accepted()); },
+    'generated arithmetic property tests'=>function(){ mt_srand(2630); for($i=0;$i<500;$i++){ $qty=mt_rand(1,100);$price=mt_rand(1,100);$discount=mt_rand(0,$qty*$price);$x=new Line('Synthetic',(string)$qty,(string)$price,16,TaxCategory::Standard,(string)$discount); $net=$qty*$price-$discount;eq(sprintf('%d.%09d',intdiv($net*116,100),($net*116%100)*10000000),$x->total); } },
+
     'security simulated marker blocks acceptance'=>function(){ $r=\JoFotara\SubmissionResult::fromHttp(new HttpResponse(200,'{"EINV_STATUS":"SUBMITTED","EINV_QR":"SIMULATED-NOT-OFFICIAL","official":false}'),false); eq(false,$r->accepted()); },
     'security credentials serialization prohibited'=>fn()=>throws(LogicException::class,fn()=>serialize(new Credentials('id','dummy'))),
     'security foreign endpoint prohibited'=>fn()=>throws(InvalidArgumentException::class,fn()=>(new \JoFotara\CurlTransport())->post('https://example.invalid/',[],'{}')),

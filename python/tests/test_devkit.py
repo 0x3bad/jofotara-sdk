@@ -54,9 +54,9 @@ class ValidatorTests(unittest.TestCase):
     def test_wrong_totals(self):
         xml=build_invoice(invoice()).replace(">22.040000000</cbc:PayableAmount>",">23.040000000</cbc:PayableAmount>")
         self.assertIn("TOTAL",[x.code for x in validate(xml).issues])
-    def test_tolerance(self):
+    def test_strict_arithmetic(self):
         xml=build_invoice(invoice()).replace(">22.040000000</cbc:PayableAmount>",">22.041000000</cbc:PayableAmount>")
-        self.assertTrue(validate(xml).valid)
+        self.assertFalse(validate(xml).valid)
     def test_dtd(self):
         self.assertEqual(validate('<!DOCTYPE Invoice [<!ENTITY x SYSTEM "file:///etc/passwd">]><Invoice>&x;</Invoice>').issues[0].code,"XML_UNSAFE")
     def test_unsafe_utf16(self):

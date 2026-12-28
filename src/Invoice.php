@@ -25,7 +25,7 @@ final readonly class Invoice
         if (trim($id) === '' || !self::validUuid($uuid) || !$date || $date->format('Y-m-d') !== $issueDate || $counter < 1) {
             throw new \InvalidArgumentException('Invalid invoice ID, UUID, date or counter.');
         }
-        if (!$lines || !array_is_list($lines)) throw new \InvalidArgumentException('At least one line is required.');
+        if (!$lines || count($lines)>1000 || !array_is_list($lines)) throw new \InvalidArgumentException('At least one line is required.');
         foreach ($lines as $line) {
             if (!$line instanceof Line) throw new \InvalidArgumentException('Expected Line objects.');
             if ($type === InvoiceType::Income && ($line->rate !== 0 || $line->consumerPrice !== null)) throw new \InvalidArgumentException('Income invoices do not carry sales tax.');

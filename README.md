@@ -1,10 +1,14 @@
 # JoFotara SDK Suite
 
-**v0.3.0 · MIT · Unofficial, independent project** — [العربية](README.ar.md)
+**v0.3.1 · MIT · Unofficial, independent project** — [العربية](README.ar.md)
 
 Native PHP, Python, Node.js (with TypeScript declarations), Go and C# libraries for Jordan's national electronic invoicing system, plus an offline XML validator and a localhost simulation server. No government integration tests, official certification or production readiness are claimed. No framework integrations, developer portal or MCP.
 
 [![PHP CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml) [![SDK CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml) [![Security CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml)
+
+[![Fuzzing](https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml) [![CodeQL](https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml)
+
+See [security assurance roadmap](docs/SECURITY-ROADMAP.md) for current evidence and limitations.
 
 ## Quick start (offline)
 
@@ -41,7 +45,7 @@ Native builder requires no Python service. DevKitClient can separately call the 
 (cd go && go test ./...)
 dotnet run --project dotnet/JoFotaraSdk.Tests/JoFotaraSdk.Tests.csproj
 ```
-See [Go](go/README.md) and [.NET](dotnet/README.md) for API examples. All five language implementations passed their configured offline CI checks.
+See [Go](go/README.md) and [.NET](dotnet/README.md) for API examples. All five language implementations passed offline CI in 0.3.0; check current Actions results for 0.3.1.
 
 ## Coverage and limitations
 

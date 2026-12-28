@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -22,9 +23,9 @@ public static class InvoiceBuilder
         if(s is null||!Regex.IsMatch(s,@"\A[0-9]{1,15}(\.[0-9]{1,9})?\z"))throw new ArgumentException("Invalid decimal string");
         var p=s.Split('.');return BigInteger.Parse(p[0]+(p.Length==2?p[1]:"").PadRight(9,'0'),CultureInfo.InvariantCulture);
     }
-    private static string F(BigInteger x) {if(x<0)throw new ArgumentException("Negative amount");return (x/Scale).ToString(CultureInfo.InvariantCulture)+"."+(x%Scale).ToString("D9",CultureInfo.InvariantCulture);}
+    private static string F(BigInteger x) {if(x<0||x>=BigInteger.Pow(10,33))throw new ArgumentException("Amount outside local profile bounds");return (x/Scale).ToString(CultureInfo.InvariantCulture)+"."+(x%Scale).ToString("D9",CultureInfo.InvariantCulture);}
     private static BigInteger Round(BigInteger x,BigInteger y)=>(x+y/2)/y;
-    private static bool Valid(string? x)=>!string.IsNullOrWhiteSpace(x);
+    private static bool Valid(string? x)=>!string.IsNullOrWhiteSpace(x)&&Encoding.UTF8.GetByteCount(x)<=4096;
     private static bool Digits(string? x)=>x is not null&&Regex.IsMatch(x,@"\A[0-9]+\z");
     private static XElement B(string n,string v,params XAttribute[] attrs)=>new(C+n,attrs,v);
     private static XElement Agg(string n,params object?[] children)=>new(A+n,children);
@@ -67,6 +68,8 @@ public static class InvoiceBuilder
             Agg("AccountingCustomerParty",Agg("Party",buyer?.Id is null?null:Agg("PartyIdentification",B("ID",buyer.Id,new XAttribute("schemeID",buyer.IdScheme!))),Address(),Vat(buyer?.IdScheme=="TN"?buyer.Id:null),Legal(buyer?.Name))),
             Agg("SellerSupplierParty",Agg("Party",Agg("PartyIdentification",B("ID",i.Seller.IncomeSource)))),payment,Allowance(discount,"discount"),income?null:Agg("TaxTotal",Money("TaxAmount",tax)),
             Agg("LegalMonetaryTotal",Money("TaxExclusiveAmount",gross),Money("TaxInclusiveAmount",total),Money("AllowanceTotalAmount",discount),Money("PayableAmount",total)),lines);
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"+root.ToString(SaveOptions.DisableFormatting);
+        var xml="<?xml version=\"1.0\" encoding=\"UTF-8\"?>"+root.ToString(SaveOptions.DisableFormatting);
+        if(Encoding.UTF8.GetByteCount(xml)>2*1024*1024)throw new ArgumentException("Invoice exceeds local XML size limit");
+        return xml;
     }
 }
