@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jofotara-devkit"
+version = "1.0.0"
+description = "Independent offline JoFotara validator and simulator"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Zaid Altaleb"}]
+dependencies = ["defusedxml>=0.7.1,<1"]
+
+[project.optional-dependencies]
+xsd = ["lxml>=5"]
+
+[project.scripts]
+jofotara = "jofotara_devkit.cli:main"
+
+
+[tool.setuptools.packages.find]
+include = ["jofotara_devkit*"]
