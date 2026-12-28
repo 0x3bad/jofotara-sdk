@@ -1,0 +1,36 @@
+{
+  "name": "0x3bad/jofotara-sdk",
+  "description": "Unofficial PHP SDK for Jordan JoFotara electronic invoices",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "jofotara",
+    "jordan",
+    "ubl",
+    "e-invoicing"
+  ],
+  "authors": [
+    {
+      "name": "Zaid Altaleb"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "ext-dom": "*",
+    "ext-bcmath": "*",
+    "ext-curl": "*",
+    "ext-ctype": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "JoFotara\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "@php tests/run.php",
+    "lint": "@php tests/lint.php"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
