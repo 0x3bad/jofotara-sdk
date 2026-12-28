@@ -1,58 +1,157 @@
-# JoFotara SDK Suite
+<h1 align="center">JoFotara SDK</h1>
 
-**v0.3.1 · MIT · Unofficial, independent project** — [العربية](README.ar.md)
+<p align="center">
+  <strong>Build, validate, and test Jordanian electronic invoices without touching the government system.</strong><br>
+  One open-source toolkit. Five native SDKs. An offline-first workflow.
+</p>
 
-Native PHP, Python, Node.js (with TypeScript declarations), Go and C# libraries for Jordan's national electronic invoicing system, plus an offline XML validator and a localhost simulation server. No government integration tests, official certification or production readiness are claimed. No framework integrations, developer portal or MCP.
+<p align="center">
+  <strong>v1.0.0</strong> &nbsp; · &nbsp; MIT License &nbsp; · &nbsp; Independent / unofficial
+</p>
 
-[![PHP CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml) [![SDK CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml) [![Security CI](https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml)
+<p align="center">
+  <a href="#quick-start"><strong>Get started</strong></a> &nbsp; · &nbsp;
+  <a href="#sdk-languages"><strong>Choose your SDK</strong></a> &nbsp; · &nbsp;
+  <a href="#security--verification"><strong>Security &amp; verification</strong></a>
+</p>
 
-[![Fuzzing](https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml) [![CodeQL](https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml/badge.svg)](https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml)
+<p align="center">
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml"><img alt="PHP CI" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml"><img alt="SDK CI" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/devkit.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml"><img alt="Security CI" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/security.yml/badge.svg?branch=main"></a><br>
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml"><img alt="Continuous fuzzing" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/fuzz.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/0x3bad/jofotara-sdk/actions/workflows/supply-chain.yml"><img alt="Supply chain security" src="https://github.com/0x3bad/jofotara-sdk/actions/workflows/supply-chain.yml/badge.svg?branch=main"></a>
+</p>
 
-See [security assurance roadmap](docs/SECURITY-ROADMAP.md) for current evidence and limitations.
+<p align="center">
+  <strong>Engineering by Zaid Al Taleb</strong><br>
+  <a href="https://github.com/0x3bad">GitHub</a> &nbsp; · &nbsp;
+  <a href="https://www.instagram.com/1337_3bad/">Instagram</a>
+</p>
 
-## Quick start (offline)
+> [!IMPORTANT]
+> JoFotara SDK is an independent project, not an official ISTD product. Version 1.0.0 identifies the source version, not government certification. Government XSD validation and independent compliance review are still required before production. Registry publication and release tags have not yet been completed.
 
-Clone/extract this repository. All inputs in examples are synthetic.
+## Why JoFotara SDK?
 
-### PHP 8.2+
+An invoice is not just XML. Its totals, tax profile, identifiers and submission outcome must agree. This toolkit brings that logic into reusable, inspectable code for developers building Jordanian POS, ERP and accounting systems.
+
+- Native invoice builders in PHP, Python, JavaScript/TypeScript, Go and C#.
+- Precise decimal calculations for totals, discounts, sales tax and special tax.
+- Invoice and credit-note generation; modeled support for 36 profile codes and 18 currencies.
+- Local XML validation and a loopback-only submission simulator.
+- Explicit opt-in production clients with bounded requests, no automatic retries and safeguards against confusing mock responses with official acceptance.
+- Open-source security testing and a continuous CI pipeline.
+
+## Quick start
+
+Clone the repository and generate a synthetic invoice without government credentials.
+
+```sh
+git clone https://github.com/0x3bad/jofotara-sdk.git
+cd jofotara-sdk
+python -m pip install ./python
+jofotara build examples/devkit/invoice.json > invoice.xml
+jofotara validate invoice.xml
+```
+
+The validator checks the implemented profile rules and arithmetic. It does not establish government acceptance. For optional XSD validation, install `./python[xsd]` and pass a trusted local UBL schema with `--xsd`.
+
+### Try the local simulator
+
+```sh
+jofotara serve --port 8765
+```
+
+The simulator listens on `127.0.0.1` and never forwards invoices. Its mock references and QR values are not valid government identifiers. [Offline tooling guide](docs/DEVKIT.md)
+
+## SDK languages
+
+| SDK | Supported runtime | Source / usage |
+| --- | --- | --- |
+| PHP | 8.2+ | [src/](src) · [Offline example](examples/offline.php) |
+| Python | 3.11+ | [python/](python) · [CLI guide](docs/DEVKIT.md) |
+| JavaScript / TypeScript | Node 20+ | [node/](node) · [Usage](node/README.md) |
+| Go | 1.22+ | [go/](go) · [Usage](go/README.md) |
+| C# / .NET | .NET 8+ | [dotnet/](dotnet) · [Usage](dotnet/README.md) |
+
+### PHP
+
 ```sh
 composer install
 composer test
 php examples/offline.php
 ```
-PHP requires DOM, BCMath, cURL and ctype. The example uses MockTransport, never a live endpoint.
 
-### Python 3.11+
-```sh
-python -m pip install ./python
-PYTHONPATH=python python -m jofotara_devkit.cli build examples/devkit/invoice.json > invoice.xml
-PYTHONPATH=python python -m jofotara_devkit.cli validate invoice.xml
-PYTHONPATH=python python -m unittest discover -s python/tests -v
-PYTHONPATH=python python -m jofotara_devkit.cli serve --port 8765
-```
-Optional schema validation: install the Python package with its xsd extra, then add `--xsd /path/to/trusted/UBL-Invoice-2.1.xsd`. No government XSD is bundled. The simulator binds to loopback and never forwards invoices.
+Requires DOM, BCMath, cURL and ctype. The example uses an in-process mock; no real submission takes place.
 
-### Node.js 20+ / TypeScript
+### JavaScript / TypeScript
+
 ```js
 import { buildInvoice } from './node/index.mjs';
 import { readFileSync } from 'node:fs';
-const xml = buildInvoice(JSON.parse(readFileSync('examples/devkit/invoice.json','utf8')));
-console.log(xml);
-```
-Native builder requires no Python service. DevKitClient can separately call the offline Python simulator. Run `cd node && npm test` (cross-language tests require Python).
 
-### Go 1.22+ and .NET 8
+const invoice = JSON.parse(
+  readFileSync('examples/devkit/invoice.json', 'utf8')
+);
+console.log(buildInvoice(invoice));
+```
+
+The native builder is independent of Python. Install the Python SDK for the cross-language tests and simulator.
+
+### Go and C#
+
 ```sh
+python -m pip install ./python
 (cd go && go test ./...)
 dotnet run --project dotnet/JoFotaraSdk.Tests/JoFotaraSdk.Tests.csproj
 ```
-See [Go](go/README.md) and [.NET](dotnet/README.md) for API examples. All five language implementations passed offline CI in 0.3.0; check current Actions results for 0.3.1.
 
-## Coverage and limitations
+Each SDK has its own native builder and explicit production client. See the language-specific documentation for examples.
 
-Builders model six scope codes, cash/receivable, income/general/special sales, new documents and returns, and 18 listed currencies. These are supported modeled fields, not proof that each combination is permitted by ISTD or the taxpayer's registration. Fixed-point decimal math; automatic totals; consumer-price fields; XML escaping; explicit live opt-in. Some guide rules are ambiguous and must be confirmed. Retries, storage, account-specific tax determination and governmental acceptance are not implemented by the library.
+## From transaction to invoice
 
-All production submission clients require an explicit opt-in; never use them for testing. A simulated status or QR is never government approval. Review [technical specification](docs/SPEC.md), [verification](docs/VERIFICATION.md), [security testing](docs/SECURITY-TESTING.md), [offline tools](docs/DEVKIT.md), [operational guidance](docs/OPERATIONS.md), [research](docs/RESEARCH.md) and [release gates](docs/RELEASE.md).
+```text
+Synthetic invoice data
+        |
+        v
+Native SDK  -->  UBL invoice XML
+                        |
+                        v
+                 Local validation
+                        |
+                        v
+                Local simulation
+```
+
+Live submission is a separate, opt-in operation and is **never used by tests**. A real integration needs authorized credentials, official profile review, durable accounting records, tenant isolation and reconciliation.
+
+## Security & verification
+
+- Tests for XML entity handling, malformed input, forged responses, credential handling, arithmetic manipulation and duplicate simulation.
+- Coverage-guided Go fuzzing, deterministic Python and Node fuzzing, and PHP/.NET property tests.
+- CodeQL, Semgrep, Trivy, Gitleaks, OpenSSF Scorecard, dependency audits and Dependabot.
+- Pinned CI action references and restricted workflow permissions.
+
+See the [current CI runs](https://github.com/0x3bad/jofotara-sdk/actions) for actual results. Successful execution of a scanner does not mean the code is free of vulnerabilities; review alerts and release gates.
+
+[Security testing](docs/SECURITY-TESTING.md) · [Threat model and roadmap](docs/SECURITY-ROADMAP.md) · [Report a vulnerability](SECURITY.md)
+
+## Documentation
+
+| Guide | Description |
+| --- | --- |
+| [Specification](docs/SPEC.md) | Implemented rules, reference sources and limitations |
+| [Verification](docs/VERIFICATION.md) | Recorded test evidence |
+| [Operational guidance](docs/OPERATIONS.md) | Safe handling of production submissions and outcomes |
+| [Ecosystem research](docs/RESEARCH.md) | Review of alternative libraries |
+| [Release gates](docs/RELEASE.md) | Verification required before distribution |
+
+## Contributing
+
+Contributions, fixes and security reviews are welcome. Use synthetic fixtures only, run the offline tests and avoid including taxpayer data or credentials. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
-MIT. Contributions welcome; use synthetic fixtures only. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
+
+Released under the [MIT License](LICENSE).

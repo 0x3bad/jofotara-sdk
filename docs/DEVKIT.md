@@ -2,6 +2,7 @@
 
 Run from repository root:
 ```sh
+python -m pip install ./python
 PYTHONPATH=python python -m jofotara_devkit.cli serve --port 8765
 PYTHONPATH=python python -m jofotara_devkit.cli build examples/devkit/invoice.json
 PYTHONPATH=python python -m jofotara_devkit.cli validate examples/devkit/invoice.xml

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Unified source version across package manifests.
+- Redesigned the English README and removed the separate Arabic README.
+- Retained prior security controls; production compliance and registry publication remain pending.
+
 ## 0.3.1
 
 - Strict arithmetic checks prevent small amount mismatches and ambiguous XML containers.
